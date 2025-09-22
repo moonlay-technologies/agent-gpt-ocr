@@ -1,12 +1,12 @@
 openapi: 3.0.0
 info:
-  title: Moonlay Python API
+  title: GPT-OCR API
   version: 1.0.0
-  description: API for managing cities
+  description: AI-powered OCR service for Indonesian identity documents (KTP) and educational certificates (Ijazah)
 servers:
   - url: https://api.moonlay.com
     description: Production server
-  - url: http://localhost:8000
+  - url: http://localhost:5000
     description: Development server
 paths:
   /:
@@ -29,50 +29,27 @@ paths:
                     type: array
                     items:
                       type: object
-  /cities:
-    get:
-      summary: Get all cities
-      description: Retrieves a list of all cities
-      responses:
-        '200':
-          description: Successful response
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  status:
-                    type: string
-                  message:
-                    type: string
-                  data:
-                    type: array
-                    items:
-                      type: object
-                      properties:
-                        id:
-                          type: integer
-                        name:
-                          type: string
-                        country:
-                          type: string
+  /ocr-ktp:
     post:
-      summary: Create a new city
-      description: Creates a new city
+      summary: Extract KTP data
+      description: Extracts personal information from Indonesian identity card (KTP) images or PDFs
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
+              required:
+                - image_url
               properties:
-                name:
+                image_url:
                   type: string
-                country:
-                  type: string
+                  format: uri
+                  description: URL of the KTP image or PDF file
+                  example: "https://example.com/ktp-image.jpg"
       responses:
         '200':
-          description: Successful response
+          description: Successful extraction
           content:
             application/json:
               schema:
@@ -80,30 +57,83 @@ paths:
                 properties:
                   status:
                     type: string
+                    example: "success"
                   message:
                     type: string
+                    example: "KTP extracted successfully"
                   data:
                     type: object
                     properties:
-                      id:
-                        type: integer
+                      ktp_id:
+                        type: string
+                        description: KTP ID number
+                        example: "1234567890123456"
                       name:
                         type: string
-                      country:
+                        description: Full name
+                        example: "John Doe"
+                      birth_date:
                         type: string
-  /cities/{city_id}:
-    get:
-      summary: Get a city
-      description: Retrieves a specific city by ID
-      parameters:
-        - in: path
-          name: city_id
-          required: true
-          schema:
-            type: integer
-      responses:
-        '200':
-          description: Successful response
+                        description: Birth date and place
+                        example: "Jakarta, 01-01-1990"
+                      gender:
+                        type: string
+                        description: Gender
+                        example: "Laki-laki"
+                      blood_type:
+                        type: string
+                        description: Blood type
+                        example: "O"
+                      alamat:
+                        type: string
+                        description: Address
+                        example: "Jl. Example No. 123"
+                      rt_rw:
+                        type: string
+                        description: RT/RW number
+                        example: "01/05"
+                      kelurahan:
+                        type: string
+                        description: Village/Sub-district
+                        example: "Example Village"
+                      kecamatan:
+                        type: string
+                        description: District
+                        example: "Example District"
+                      agama:
+                        type: string
+                        description: Religion
+                        example: "Islam"
+                      mariage_status:
+                        type: string
+                        description: Marital status
+                        example: "Belum Kawin"
+                      job:
+                        type: string
+                        description: Occupation
+                        example: "Software Engineer"
+                      valid_until:
+                        type: string
+                        description: Validity period
+                        example: "Seumur Hidup"
+                      provinsi:
+                        type: string
+                        description: Province
+                        example: "DKI Jakarta"
+                      kota:
+                        type: string
+                        description: City
+                        example: "Jakarta Selatan"
+                      background:
+                        type: string
+                        description: Photo background color
+                        example: "blue"
+                      resolution:
+                        type: string
+                        description: Photo resolution quality (1=good, 2=good enough, 3=not good)
+                        example: "1"
+        '400':
+          description: Bad request - validation error or invalid image URL
           content:
             application/json:
               schema:
@@ -111,40 +141,50 @@ paths:
                 properties:
                   status:
                     type: string
+                    example: "error"
                   message:
                     type: string
-                  data:
+                    example: "Validation error"
+                  errors:
                     type: object
-                    properties:
-                      id:
-                        type: integer
-                      name:
+                    additionalProperties:
+                      type: array
+                      items:
                         type: string
-                      country:
-                        type: string
-    put:
-      summary: Update a city
-      description: Updates a specific city by ID
-      parameters:
-        - in: path
-          name: city_id
-          required: true
-          schema:
-            type: integer
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "error"
+                  message:
+                    type: string
+                    example: "An error occurred: [error details]"
+  /ocr-ijazah:
+    post:
+      summary: Extract Ijazah data
+      description: Extracts educational information from Indonesian educational certificate (Ijazah) images or PDFs
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
+              required:
+                - image_url
               properties:
-                name:
+                image_url:
                   type: string
-                country:
-                  type: string
+                  format: uri
+                  description: URL of the Ijazah image or PDF file
+                  example: "https://example.com/ijazah-image.jpg"
       responses:
         '200':
-          description: Successful response
+          description: Successful extraction
           content:
             application/json:
               schema:
@@ -152,29 +192,47 @@ paths:
                 properties:
                   status:
                     type: string
+                    example: "success"
                   message:
                     type: string
+                    example: "Ijazah extracted successfully"
                   data:
                     type: object
                     properties:
-                      id:
-                        type: integer
-                      name:
+                      nomor_ijazah:
                         type: string
-                      country:
+                        description: Certificate number
+                        example: "1234567890"
+                      pendidikan:
                         type: string
-    delete:
-      summary: Delete a city
-      description: Deletes a specific city by ID
-      parameters:
-        - in: path
-          name: city_id
-          required: true
-          schema:
-            type: integer
-      responses:
-        '200':
-          description: Successful response
+                        description: Education level (SD, SMP, SMA, SMK, MA, S1, S2, S3)
+                        example: "SMA"
+                      nama_sekolah:
+                        type: string
+                        description: School name
+                        example: "SMA Example"
+                      provinsi_sekolah:
+                        type: string
+                        description: School province
+                        example: "DKI Jakarta"
+                      kota_sekolah:
+                        type: string
+                        description: School city
+                        example: "Jakarta Selatan"
+                      jurusan:
+                        type: string
+                        description: Study program/major
+                        example: "IPA"
+                      tahun_lulus:
+                        type: string
+                        description: Graduation year
+                        example: "2020"
+                      tanggal_ijazah:
+                        type: string
+                        description: Certificate date
+                        example: "15-06-2020"
+        '400':
+          description: Bad request - validation error or invalid image URL
           content:
             application/json:
               schema:
@@ -182,9 +240,26 @@ paths:
                 properties:
                   status:
                     type: string
+                    example: "error"
                   message:
                     type: string
-                  data:
-                    type: array
-                    items:
-                      type: object
+                    example: "Validation error"
+                  errors:
+                    type: object
+                    additionalProperties:
+                      type: array
+                      items:
+                        type: string
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "error"
+                  message:
+                    type: string
+                    example: "An error occurred: [error details]"
